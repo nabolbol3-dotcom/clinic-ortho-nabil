@@ -1,0 +1,303 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII operational profile for a clinic staff member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["super_admin", "clinic_admin", "surgeon", "physio", "coordinator"] },
+        "specialty": { "type": "string", "maxLength": 80 },
+        "activeClinicId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "specialty", "activeClinicId", "avatarUrl", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for a user (email, phone, medical license).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "licenseNumber": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "phone", "licenseNumber", "updatedAt"]
+    },
+    "Clinic": {
+      "title": "Clinic",
+      "description": "An orthopaedic clinic facility managed within OrthoClinic AI.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20, "pattern": "^[A-Z0-9_\\-]+$" },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "specialtyFocus": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "operatingRooms": { "type": "number" },
+        "activeSurgeons": { "type": "number" },
+        "bedCapacity": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "maintenance"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "city", "specialtyFocus", "operatingRooms", "activeSurgeons", "bedCapacity", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ClinicMember": {
+      "title": "ClinicMember",
+      "description": "Master-gate membership record authorizing a staff member inside a clinic.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["clinic_admin", "surgeon", "physio", "coordinator"] },
+        "specialty": { "type": "string", "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "invited", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "clinicId", "displayName", "role", "specialty", "avatarUrl", "status", "createdAt", "updatedAt"]
+    },
+    "PatientCase": {
+      "title": "PatientCase",
+      "description": "Orthopaedic patient surgical and rehabilitation case record.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "age": { "type": "number" },
+        "sex": { "type": "string", "enum": ["F", "M", "Other"] },
+        "diagnosis": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "procedureType": { "type": "string", "enum": ["Total Knee", "Hip Replacement", "ACL Reconstruction", "Lumbar Fusion", "Rotator Cuff", "Cervical Disc", "Trauma ORIF", "Hand/Wrist"] },
+        "conditionGroup": { "type": "string", "enum": ["Osteoarthritis", "Back Pain / Sciatica", "Fractures", "Tendinopathy", "Carpal Tunnel Syndrome"] },
+        "isDemo": { "type": "boolean" },
+        "stage": { "type": "string", "enum": ["Intake", "Pre-Op", "Scheduled", "In Surgery", "Post-Op", "Rehab", "Discharged"] },
+        "priority": { "type": "string", "enum": ["routine", "priority", "urgent"] },
+        "painScore": { "type": "number" },
+        "mobilityScore": { "type": "number" },
+        "surgeonName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "surgeonId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nextFollowUp": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 1200 },
+        "tags": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "mrn", "fullName", "age", "sex", "diagnosis", "procedureType", "stage", "priority", "painScore", "mobilityScore", "surgeonName", "surgeonId", "nextFollowUp", "notes", "tags", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ClinicalCase": {
+      "title": "ClinicalCase",
+      "description": "Structured orthopaedic clinical case linked to a patient.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "conditionGroup": { "type": "string", "enum": ["Osteoarthritis", "Back Pain / Sciatica", "Fractures", "Tendinopathy", "Carpal Tunnel Syndrome"] },
+        "icd10Code": { "type": "string", "minLength": 3, "maxLength": 16 },
+        "laterality": { "type": "string", "enum": ["Left", "Right", "Bilateral", "Midline"] },
+        "severity": { "type": "string", "enum": ["mild", "moderate", "severe"] },
+        "onsetDate": { "type": "string", "maxLength": 32 },
+        "imagingSummary": { "type": "string", "maxLength": 600 },
+        "treatmentPlan": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["active", "under_review", "cleared", "closed"] },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "patientId", "patientName", "mrn", "conditionGroup", "icd10Code", "laterality", "severity", "onsetDate", "imagingSummary", "treatmentPlan", "status", "isDemo", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AiAssessment": {
+      "title": "AiAssessment",
+      "description": "Synthetic risk stratification and pathway assessment for demo cases.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "caseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conditionGroup": { "type": "string", "enum": ["Osteoarthritis", "Back Pain / Sciatica", "Fractures", "Tendinopathy", "Carpal Tunnel Syndrome"] },
+        "riskLevel": { "type": "string", "enum": ["low", "moderate", "high"] },
+        "confidenceScore": { "type": "number" },
+        "recommendedPathway": { "type": "string", "maxLength": 400 },
+        "triageSummary": { "type": "string", "maxLength": 600 },
+        "modelVersion": { "type": "string", "maxLength": 60 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "patientId", "caseId", "conditionGroup", "riskLevel", "confidenceScore", "recommendedPathway", "triageSummary", "modelVersion", "isDemo", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DoctorApproval": {
+      "title": "DoctorApproval",
+      "description": "Attending physician review and sign-off status for a clinical case assessment.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "caseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 100 },
+        "conditionGroup": { "type": "string", "enum": ["Osteoarthritis", "Back Pain / Sciatica", "Fractures", "Tendinopathy", "Carpal Tunnel Syndrome"] },
+        "reviewerName": { "type": "string", "maxLength": 80 },
+        "reviewerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "approved", "revision_requested"] },
+        "decisionNote": { "type": "string", "maxLength": 600 },
+        "decidedAt": { "type": "string", "maxLength": 32 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "patientId", "caseId", "assessmentId", "patientName", "conditionGroup", "reviewerName", "reviewerId", "status", "decisionNote", "decidedAt", "isDemo", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ClinicalReport": {
+      "title": "ClinicalReport",
+      "description": "Diagnostic, imaging, operative, and EMG/NCS reports linked to patients.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "caseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 160 },
+        "reportType": { "type": "string", "enum": ["Imaging", "Operative", "Pathology", "EMG/NCS", "Discharge Summary"] },
+        "status": { "type": "string", "enum": ["draft", "final", "reviewed"] },
+        "summary": { "type": "string", "maxLength": 800 },
+        "authoredBy": { "type": "string", "maxLength": 80 },
+        "reportDate": { "type": "string", "maxLength": 32 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "patientId", "caseId", "patientName", "title", "reportType", "status", "summary", "authoredBy", "reportDate", "isDemo", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ClinicNotification": {
+      "title": "ClinicNotification",
+      "description": "Clinical alerts, approval notifications, and report ready notices.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 400 },
+        "severity": { "type": "string", "enum": ["info", "warning", "urgent"] },
+        "read": { "type": "boolean" },
+        "category": { "type": "string", "maxLength": 40 },
+        "createdLabel": { "type": "string", "maxLength": 32 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "patientId", "title", "message", "severity", "read", "category", "createdLabel", "isDemo", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DemoState": {
+      "title": "DemoState",
+      "description": "Sentinel document recording whether synthetic demo data is active in a clinic.",
+      "type": "object",
+      "properties": {
+        "active": { "type": "boolean" },
+        "patientCount": { "type": "number" },
+        "seededDate": { "type": "string", "maxLength": 32 },
+        "seededBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["active", "patientCount", "seededDate", "seededBy", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled surgical procedure, pre-op consult, or physiotherapy session.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "procedureTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "appointmentType": { "type": "string", "enum": ["Surgery", "Pre-Op Consult", "Follow-Up", "Physio Session", "Imaging Review"] },
+        "room": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "clinicianName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "clinicianId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scheduledStart": { "type": "string", "minLength": 10, "maxLength": 32 },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["confirmed", "in_progress", "completed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "patientId", "patientName", "mrn", "procedureTitle", "appointmentType", "room", "clinicianName", "clinicianId", "scheduledStart", "durationMinutes", "status", "notes", "createdBy", "createdAt", "updatedAt"]
+    },
+    "OutcomeMetric": {
+      "title": "OutcomeMetric",
+      "description": "Monthly aggregated orthopaedic clinical outcome and operational KPI record.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "period": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$", "maxLength": 7 },
+        "label": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "surgeriesCompleted": { "type": "number" },
+        "avgRecoveryScore": { "type": "number" },
+        "readmissionRate": { "type": "number" },
+        "avgWaitDays": { "type": "number" },
+        "patientSatisfaction": { "type": "number" },
+        "orUtilization": { "type": "number" },
+        "clinicRevenueK": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "period", "label", "surgeriesCompleted", "avgRecoveryScore", "readmissionRate", "avgWaitDays", "patientSatisfaction", "orUtilization", "clinicRevenueK", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CareTask": {
+      "title": "CareTask",
+      "description": "Clinical care coordination or follow-up action item.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "patientName": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Pre-Op", "Imaging", "Discharge", "Billing", "Rehab"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "done"] },
+        "assigneeName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "assigneeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "title", "patientId", "patientName", "category", "priority", "status", "assigneeName", "assigneeId", "dueDate", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Operational non-PII user profile keyed by Firebase Auth UID." },
+    "/users/{userId}/private/info": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Isolated PII document containing email, phone, and medical license." },
+    "/clinics/{clinicId}": { "schema": { "$ref": "#/entities/Clinic" }, "description": "Top-level orthopaedic clinic entities." },
+    "/clinics/{clinicId}/members/{memberId}": { "schema": { "$ref": "#/entities/ClinicMember" }, "description": "Master-gate membership records controlling RBAC access per clinic." },
+    "/clinics/{clinicId}/metadata/{docId}": { "schema": { "$ref": "#/entities/DemoState" }, "description": "Clinic demo state sentinel document." },
+    "/clinics/{clinicId}/patients/{patientId}": { "schema": { "$ref": "#/entities/PatientCase" }, "description": "Orthopaedic patient surgical and rehabilitation cases." },
+    "/clinics/{clinicId}/clinicalCases/{caseId}": { "schema": { "$ref": "#/entities/ClinicalCase" }, "description": "Clinical cases linked to patients." },
+    "/clinics/{clinicId}/aiAssessments/{assessmentId}": { "schema": { "$ref": "#/entities/AiAssessment" }, "description": "Synthetic risk stratification and triage assessments." },
+    "/clinics/{clinicId}/doctorApprovals/{approvalId}": { "schema": { "$ref": "#/entities/DoctorApproval" }, "description": "Attending physician approval decisions." },
+    "/clinics/{clinicId}/appointments/{appointmentId}": { "schema": { "$ref": "#/entities/Appointment" }, "description": "OR schedules, consults, and physiotherapy appointments." },
+    "/clinics/{clinicId}/reports/{reportId}": { "schema": { "$ref": "#/entities/ClinicalReport" }, "description": "Imaging, operative, and EMG/NCS clinical reports." },
+    "/clinics/{clinicId}/notifications/{notificationId}": { "schema": { "$ref": "#/entities/ClinicNotification" }, "description": "Realtime clinical notifications and approval alerts." },
+    "/clinics/{clinicId}/outcomes/{outcomeId}": { "schema": { "$ref": "#/entities/OutcomeMetric" }, "description": "Monthly clinical outcome and operational metrics." },
+    "/clinics/{clinicId}/tasks/{taskId}": { "schema": { "$ref": "#/entities/CareTask" }, "description": "Care coordination tasks tied to a clinic." }
+  }
+}

@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-clinical-50: #edf6f6;
+  --color-clinical-100: #d5ebeb;
+  --color-clinical-200: #add6d7;
+  --color-clinical-500: #148285;
+  --color-clinical-600: #0d6b6e;
+  --color-clinical-700: #0a5456;
+  --color-clinical-800: #0b4345;
+  --color-clinical-900: #0c3537;
+}
+
+@layer base {
+  :root {
+    --surface-canvas: #f8fafb;
+    --surface-card: #ffffff;
+    --surface-muted: #f1f5f7;
+    --surface-hover: #f4f7f9;
+    --border-subtle: #e4e9ed;
+    --border-strong: #cdd6dd;
+    --text-primary: #0f1e26;
+    --text-secondary: #4a5d68;
+    --text-muted: #6b7d87;
+    --accent-primary: #0d6b6e;
+    --accent-hover: #0a5456;
+    --accent-soft: #edf6f6;
+    --accent-foreground: #ffffff;
+    --chart-grid: #e8edf1;
+    --chart-axis: #6b7d87;
+  }
+
+  .dark {
+    --surface-canvas: #0b1117;
+    --surface-card: #111a22;
+    --surface-muted: #16222c;
+    --surface-hover: #192632;
+    --border-subtle: #1f2d3a;
+    --border-strong: #2d4050;
+    --text-primary: #e6eef2;
+    --text-secondary: #9bb0bc;
+    --text-muted: #6f8694;
+    --accent-primary: #299b9e;
+    --accent-hover: #35b2b5;
+    --accent-soft: #122a2e;
+    --accent-foreground: #071516;
+    --chart-grid: #1e2d39;
+    --chart-axis: #7a92a0;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean custom scrollbars for dense clinical tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 125, 135, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 125, 135, 0.45);
+}

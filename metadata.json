@@ -1,0 +1,6 @@
+{
+  "name": "OrthoClinic AI",
+  "description": "Multi-clinic orthopaedic clinical operations dashboard with role-based access, live Cloud Firestore sync, surgical scheduling, patient registries, and outcome analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
